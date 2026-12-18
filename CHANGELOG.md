@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `make`: run one Makefile target as the stack, e.g. `make run_full`. It runs on slot 0 only, because the Makefile fixes the ports.
+
 ## 2.0.1
 
 - The starter configuration is made for the repository: its name, and its package manager (pnpm, yarn, bun or npm) from the lockfile.
