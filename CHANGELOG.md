@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A stack in a worktree nested inside the main checkout (e.g. `.worktrees/x`) is no longer also shown on the main checkout as "started outside the app".
+
 ## 2.0.1
 
 - The starter configuration is made for the repository: its name, and its package manager (pnpm, yarn, bun or npm) from the lockfile.
