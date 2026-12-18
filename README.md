@@ -16,6 +16,15 @@ Requires macOS 14 (Sonoma) or later.
 
 ## Install
 
+### Homebrew
+
+```bash
+brew trust usmansaleem10/tap
+brew install --cask usmansaleem10/tap/worktree-stacks
+```
+
+`brew upgrade --cask worktree-stacks` updates it; `brew uninstall --zap --cask worktree-stacks` also removes its settings and logs.
+
 ### Download
 
 Download the latest `WorktreeStacks-<version>.dmg` from [Releases](../../releases), open it and drag **Worktree Stacks** to Applications. Releases are signed and notarized by Apple.
@@ -165,7 +174,7 @@ Releases are signed with a Developer ID certificate and notarized, so they open 
    ```bash
    gh release create v2.0.0 build/WorktreeStacks-2.0.0.dmg --notes-file CHANGELOG.md
    ```
-6. Optional: publish a Homebrew cask from [packaging/worktree-stacks.rb](packaging/worktree-stacks.rb) with the new version and SHA-256.
+6. Update the Homebrew cask: set `version` and `sha256` in [packaging/worktree-stacks.rb](packaging/worktree-stacks.rb), copy it to `Casks/worktree-stacks.rb` in [usmansaleem10/homebrew-tap](https://github.com/usmansaleem10/homebrew-tap) and push.
 
 Keep `BUNDLE_ID` the same from release to release; settings are stored under it.
 
