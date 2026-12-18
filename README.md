@@ -19,11 +19,19 @@ Requires macOS 14 (Sonoma) or later.
 ### Homebrew
 
 ```bash
+brew update
 brew trust usmansaleem10/tap
 brew install --cask usmansaleem10/tap/worktree-stacks
 ```
 
-`brew upgrade --cask worktree-stacks` updates it; `brew uninstall --zap --cask worktree-stacks` also removes its settings and logs.
+To update, refresh the tap first: Homebrew keeps a local copy of it and only refreshes it about once a day, so without `brew update` it can keep installing the previous version.
+
+```bash
+brew update
+brew upgrade --cask worktree-stacks
+```
+
+`brew uninstall --zap --cask worktree-stacks` removes it along with its settings and logs.
 
 ### Download
 
