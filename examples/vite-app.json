@@ -1,0 +1,16 @@
+{
+  "name": "Vite app",
+  "ports": { "web": 5173 },
+  "slotStep": 1,
+  "copyFromMain": [".env.local"],
+  "setup": [
+    { "name": "npm install", "run": "npm ci" }
+  ],
+  "requires": [
+    { "anyOf": ["node_modules"], "message": "node_modules is missing. Start again with Full Setup." }
+  ],
+  "processes": [
+    { "name": "web", "run": "npx vite --port {port.web} --strictPort" }
+  ],
+  "detect": ["vite"]
+}

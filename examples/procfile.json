@@ -1,0 +1,9 @@
+{
+  "name": "Procfile-based app",
+  "ports": { "web": 3000 },
+  "env": { "PORT": "{port.web}" },
+  "procfile": {
+    "path": "Procfile.dev",
+    "append": { "worker": "--hostname worker{slot}@%h" }
+  }
+}

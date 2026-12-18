@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/usmansaleem10/worktree-stacks/docs/worktree-stacks.schema.json",
+  "title": "Worktree Stacks configuration (.worktree-stacks.json)",
+  "type": "object",
+  "required": ["ports"],
+  "anyOf": [{ "required": ["processes"] }, { "required": ["procfile"] }],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "Shown in the log header." },
+    "ports": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": { "type": "integer", "minimum": 1, "maximum": 65535 },
+      "description": "Named slot-0 ports. Slot n uses port + n × slotStep. Available as {port.<name>}."
+    },
+    "slotStep": { "type": "integer", "minimum": 1, "default": 10 },
+    "maxSlots": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 },
+    "copyFromMain": { "type": "array", "items": { "type": "string" }, "description": "Files copied from the main checkout when the worktree doesn't have them." },
+    "pathPrepend": { "type": "array", "items": { "type": "string" }, "description": "Folders (relative to the worktree) put at the front of PATH." },
+    "env": { "$ref": "#/definitions/env", "description": "Always set." },
+    "envDefaults": { "$ref": "#/definitions/env", "description": "Set only when not already in your shell environment." },
+    "slotEnv": { "$ref": "#/definitions/env", "description": "Set only on slots other than 0." },
+    "setup": {
+      "type": "array", "description": "Run in order by Full Setup.",
+      "items": { "$ref": "#/definitions/command" }
+    },
+    "requires": {
+      "type": "array", "description": "Checked after setup; the start fails with the message if none of the paths exist.",
+      "items": {
+        "type": "object", "required": ["anyOf"],
+        "properties": {
+          "anyOf": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "message": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "allOf": [{ "$ref": "#/definitions/command" }],
+        "required": ["name", "run"]
+      }
+    },
+    "procfile": {
+      "type": "object", "required": ["path"],
+      "properties": {
+        "path": { "type": "string" },
+        "cwd": { "type": "string", "description": "Defaults to the procfile's folder." },
+        "replace": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 } }
+        },
+        "append": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "detect": { "type": "array", "items": { "type": "string" }, "description": "Command-line keywords that identify this stack's processes when it was started outside the app." },
+    "stopTimeout": { "type": "number", "minimum": 1, "maximum": 120, "default": 8 }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "env": { "type": "object", "additionalProperties": { "type": "string" } },
+    "command": {
+      "type": "object", "required": ["run"],
+      "properties": {
+        "name": { "type": "string" },
+        "run": { "type": "string", "description": "A bash command." },
+        "cwd": { "type": "string", "description": "Relative to the worktree. Defaults to the worktree." }
+      },
+      "additionalProperties": false
+    }
+  }
+}

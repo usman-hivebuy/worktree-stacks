@@ -1,0 +1,9 @@
+build/
+.build/
+.swiftpm/
+*.dmg
+*.dmg.sha256
+.DS_Store
+# Personal configurations and scratch files
+local/
+_to_delete/

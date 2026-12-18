@@ -1,0 +1,30 @@
+{
+  "name": "Django + Celery + Vite",
+  "ports": { "api": 8000, "web": 5173 },
+  "slotStep": 10,
+  "copyFromMain": ["backend/.env", "frontend/.env.local"],
+  "pathPrepend": ["backend/.venv/bin"],
+  "envDefaults": { "DJANGO_SETTINGS_MODULE": "config.settings.dev" },
+  "env": {
+    "VIRTUAL_ENV": "{worktree}/backend/.venv",
+    "VITE_API_URL": "http://localhost:{port.api}"
+  },
+  "slotEnv": {
+    "CORS_ALLOWED_ORIGINS": "http://localhost:{port.web}"
+  },
+  "setup": [
+    { "name": "Python dependencies", "run": "uv sync", "cwd": "backend" },
+    { "name": "Node dependencies", "run": "pnpm install --frozen-lockfile", "cwd": "frontend" },
+    { "name": "Migrate", "run": "python manage.py migrate --noinput", "cwd": "backend" }
+  ],
+  "requires": [
+    { "anyOf": ["backend/.venv"], "message": "backend/.venv is missing. Start again with Full Setup." },
+    { "anyOf": ["frontend/node_modules"], "message": "frontend/node_modules is missing. Start again with Full Setup." }
+  ],
+  "processes": [
+    { "name": "api", "run": "python manage.py runserver {port.api}", "cwd": "backend" },
+    { "name": "worker", "run": "celery -A config worker -l info -n worker{slot}@%h", "cwd": "backend" },
+    { "name": "web", "run": "pnpm vite --port {port.web} --strictPort", "cwd": "frontend" }
+  ],
+  "detect": ["manage.py runserver", "celery", "vite"]
+}
