@@ -177,6 +177,16 @@ final class Store: ObservableObject {
         } catch {
             return alert("Can't start \(wt.shortName)", error.localizedDescription)
         }
+        if let path = configPath(repo: wt.repo), ConfigLoader.isUneditedTemplate(path, repo: wt.repo) {
+            let a = NSAlert()
+            a.messageText = "Edit the stack configuration first"
+            a.informativeText = "\((wt.repo as NSString).lastPathComponent)'s \(ConfigLoader.fileName) is still the starter template, which guesses one web process and its port. Describe the repository's real processes and ports, then press Start again."
+            a.addButton(withTitle: "Edit Configuration")
+            a.addButton(withTitle: "Cancel")
+            NSApp.activate(ignoringOtherApps: true)
+            if a.runModal() == .alertFirstButtonReturn { openConfig(repo: wt.repo) }
+            return
+        }
 
         let others = running.filter { $0.path != wt.path && $0.repo == wt.repo }
         var stopFirst: [Worktree] = []
@@ -379,7 +389,7 @@ final class Store: ObservableObject {
         default: return
         }
         if !FileManager.default.fileExists(atPath: path) {
-            do { try ConfigLoader.template.write(toFile: path, atomically: true, encoding: .utf8) } catch {
+            do { try ConfigLoader.template(for: repo).write(toFile: path, atomically: true, encoding: .utf8) } catch {
                 return alert("Couldn't create the configuration", error.localizedDescription)
             }
         }

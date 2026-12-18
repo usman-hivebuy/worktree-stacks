@@ -114,24 +114,42 @@ enum ConfigLoader {
         }
     }
 
-    static let template = """
-    {
-      "name": "My project",
-      "ports": { "web": 3000 },
-      "slotStep": 10,
-      "copyFromMain": [".env"],
-      "setup": [
-        { "name": "Install dependencies", "run": "npm install" }
-      ],
-      "requires": [
-        { "anyOf": ["node_modules"], "message": "Dependencies are missing. Start again with Full setup." }
-      ],
-      "processes": [
-        { "name": "web", "run": "npm run dev -- --port {port.web}" }
-      ]
+    /// A starter configuration for `repo`: its folder name, and its package manager from the lockfile.
+    /// It is a guess until edited, so `start` refuses to run it unchanged (see `isUneditedTemplate`).
+    static func template(for repo: String) -> String {
+        let fm = FileManager.default
+        func has(_ file: String) -> Bool { fm.fileExists(atPath: repo + "/" + file) }
+        let (install, dev): (String, String) =
+            has("pnpm-lock.yaml") ? ("pnpm install", "pnpm dev --port {port.web}")
+            : has("yarn.lock") ? ("yarn install", "yarn dev --port {port.web}")
+            : has("bun.lockb") || has("bun.lock") ? ("bun install", "bun run dev --port {port.web}")
+            : ("npm install", "npm run dev -- --port {port.web}")
+        let name = (repo as NSString).lastPathComponent
+            .replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        return """
+        {
+          "name": "\(name)",
+          "ports": { "web": 3000 },
+          "slotStep": 10,
+          "copyFromMain": [".env"],
+          "setup": [
+            { "name": "Install dependencies", "run": "\(install)" }
+          ],
+          "requires": [
+            { "anyOf": ["node_modules"], "message": "Dependencies are missing. Start again with Full Setup." }
+          ],
+          "processes": [
+            { "name": "web", "run": "\(dev)" }
+          ]
+        }
+
+        """
     }
 
-    """
+    /// True when the file at `path` is still exactly the starter written for `repo`.
+    static func isUneditedTemplate(_ path: String, repo: String) -> Bool {
+        (try? String(contentsOfFile: path, encoding: .utf8)) == template(for: repo)
+    }
 }
 
 /// `{placeholder}` substitution for config values.

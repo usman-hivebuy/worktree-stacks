@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- The starter configuration is made for the repository: its name, and its package manager (pnpm, yarn, bun or npm) from the lockfile.
+- Start refuses a configuration that is still the unedited starter and opens it for editing, instead of running a guessed command that fails.
+
 ## 2.0.0
 
 - Works with any repository: each one describes its stack in `.worktree-stacks.json` (processes or a Procfile, ports, environment, setup steps, required files).
